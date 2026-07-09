@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MORO MINI GAME</title>
+  <style>
+        :root {
+            --moro-yellow: #FFD700;
+            --moro-magenta: #C71585;
+            --moro-teal: #008080;
+            --moro-orange: #FF4500;
+            --dark-wood: #2B1810;
+            --parang-bg: #FFFDF0;
+            --success-color: #0b170c;
+            --error-color: #c62828;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--dark-wood);
+            background-image: 
+                linear-gradient(45deg, #3A2218 25%, transparent 25%), 
+                linear-gradient(-45deg, #3A2218 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #3A2218 75%), 
+                linear-gradient(-45deg, transparent 75%, #3A2218 75%);
+            background-size: 40px 40px;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .quiz-container {
+            background-color: var(--parang-bg);
+            border: 8px solid var(--moro-yellow);
+            outline: 6px solid var(--moro-magenta);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+            padding: 35px;
+            width: 100%;
+            max-width: 650px;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .quiz-container::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 10px;
+            background: linear-gradient(90deg, 
+                var(--moro-magenta) 25%, 
+                var(--moro-yellow) 25%, var(--moro-yellow) 50%, 
+                var(--moro-teal) 50%, var(--moro-teal) 75%, 
+                var(--moro-orange) 75%);
+        }
+        .quiz-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 4px dashed var(--moro-magenta);
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 28px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--dark-wood);
+            text-shadow: 1px 1px 0px var(--moro-yellow);
+            font-weight: 900;
+            text-align: center;
+        }
+
+        .score-board {
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+            background: var(--moro-teal);
+            padding: 8px 20px;
+            border-left: 5px solid var(--moro-yellow);
+            border-right: 5px solid var(--moro-orange);
+            box-shadow: 3px 3px 0px var(--dark-wood);
+        }
+
+        .question {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--dark-wood);
+            line-height: 1.5;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: rgba(255, 215, 0, 0.15);
+            border-left: 6px solid var(--moro-orange);
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .option-btn {
+            background-color: #fff;
+            border: 3px solid var(--dark-wood);
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--dark-wood);
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.15s ease-in-out;
+            box-shadow: 4px 4px 0px var(--dark-wood);
+        }
+
+        .option-btn:hover:not([disabled]) {
+            background-color: var(--moro-yellow);
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px var(--dark-wood);
+        }
+
+        .option-btn:active:not([disabled]) {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px var(--dark-wood);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .correct {
+            background-color: #c8e6c9 !important;
+            border-color: var(--success-color) !important;
+            color: var(--success-color) !important;
+            box-shadow: 4px 4px 0px var(--success-color) !important;
+        }
+
+        .incorrect {
+            background-color: #ffcdd2 !important;
+            border-color: var(--error-color) !important;
+            color: var(--error-color) !important;
+            box-shadow: 4px 4px 0px var(--error-color) !important;
+        }
+
+        .footer {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 2px solid rgba(0,0,0,0.1);
+            padding-top: 20px;
+        }
+
+        .progress {
+            font-size: 15px;
+            font-weight: bold;
+            color: var(--moro-magenta);
+            text-transform: uppercase;
+        }
+
+        .next-btn {
+            background-color: var(--moro-magenta);
+            color: white;
+            border: 2px solid var(--dark-wood);
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: none;
+            box-shadow: 3px 3px 0px var(--dark-wood);
+        }
+
+        .next-btn:hover {
+            background-color: #a0106a;
+        }
+
+        .results-screen {
+            text-align: center;
+            display: none;
+            padding: 20px 0;
+        }
+
+        .results-screen h2 {
+            color: var(--moro-magenta);
+            font-size: 32px;
+            margin-top: 0;
+            text-transform: uppercase;
+        }
+
+        .final-score {
+            font-size: 56px;
+            color: var(--moro-teal);
+            margin: 25px 0;
+            font-weight: 900;
+            text-shadow: 2px 2px 0px var(--moro-yellow);
+        }
+
+        .restart-btn {
+            background-color: var(--moro-orange);
+            color: white;
+            border: 3px solid var(--dark-wood);
+            padding: 14px 40px;
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 4px 4px 0px var(--dark-wood);
+        }
+
+        .restart-btn:hover {
+            background-color: #d03800;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <!-- Active Quiz View -->
+    <div id="quiz-view">
+        <div class="quiz-header">
+            <h1>Moro Culture Quiz Bowl</h1>
+            <div class="score-board">SCORE: <span id="score">0</span></div>
+        </div>
+        
+        <div class="question" id="question-text">Loading question...</div>
+        
+        <div class="options-container" id="options-box">
+            <!-- Dynamic options will load here -->
+        </div>
+        
+        <div class="footer">
+            <span class="progress" id="progress-text">Question 1 of 5</span>
+            <button class="next-btn" id="next-button" onclick="nextQuestion()">Next Question</button>
+        </div>
+    </div>
+
+    <!-- Results View -->
+    <div id="results-view" class="results-screen">
+        <h2>Quiz Complete!</h2>
+        <p>Your ultimate standing is:</p>
+        <div class="final-score"><span id="final-points">0</span> / 500</div>
+        <p id="feedback-msg" style="font-weight: bold; font-size: 18px; color: var(--dark-wood);"></p>
+        <button class="restart-btn" onclick="restartQuiz()">Play Again</button>
+    </div>
+</div>
+
+<script>
+    // Expanded Question Bank (12 items)
+    const masterQuestionBank = [
+        {
+            question: "Which traditional Moro dance from the Maranao people simulates a prince rescuing a princess using intricate fan movements?",
+            options: ["Singkil", "Pangalay", "Asik", "Kappa Malong-Malong"],
+            correct: 0
+        },
+        {
+            question: "What is the name of the traditional multi-colored, sail-powered watercraft historically used by the Sama-Bajau and Tausug peoples?",
+            options: ["Banca", "Vinta", "Balangay", "Casco"],
+            correct: 1
+        },
+        {
+            question: "Which mythical bird with colorful feathers and a fish in its beak/talons is a legendary symbol of Maranao art and culture?",
+            options: ["Minokawa", "Sarimanok", "Ibong Adarna", "Bakunawa"],
+            correct: 1
+        },
+        {
+            question: "What unique local musical ensemble consists of graduated bossed gongs laid horizontally in a row, widely played across various Moro ethnic groups?",
+            options: ["Kulintang", "Gangsa", "Gabbang", "Kudyapi"],
+            correct: 0
+        },
+        {
+            question: "Which historic region became the first Islamic Sultanate established in the Philippines during the 15th century?",
+            options: ["Sultanate of Maguindanao", "Sultanate of Lanao", "Sultanate of Sulu", "Sultanate of Buayan"],
+            correct: 2
+        },
+        {
+            question: "What is the name of the distinctive, double-edged traditional Moro sword characterized by its wavy blade structure?",
+            options: ["Kampilan", "Kalis (Kris)", "Barong", "Bolo"],
+            correct: 1
+        },
+        {
+            question: "Which Moro ethnic group is famously known as the 'People of the Current' and historically centered around the Sulu Archipelago?",
+            options: ["Maranao", "Maguindanaon", "Tausug", "Yakan"],
+            correct: 2
+        },
+        {
+            question: "What is the traditional woven tubular garment or wrap-around skirt worn universally by men and women in Moro communities?",
+            options: ["Inaul", "Malong", "Yakan Weave", "Pis Siyabit"],
+            correct: 1
+        },
+        {
+            question: "Which Moro group inhabits Basilan island and is globally renowned for their highly complex, geometric hand-woven textiles?",
+            options: ["Yakan", "Sama", "Iranun", "Kalagan"],
+            correct: 0
+        },
+        {
+            question: "What heavy, single-edged sword featuring an ornate dual-pointed tip or hilt pommel was favored by Maranao and Maguindanao warriors?",
+            options: ["Kalis", "Barong", "Kampilan", "Kopis"],
+            correct: 2
+        },
+        {
+            question: "What is the name of the traditional multi-colored handwoven headpiece or tapestry worn specifically by Tausug men?",
+            options: ["Pis Siyabit", "Kombong", "Tobao", "Inaul"],
+            correct: 0
+        },
+        {
+            question: "The name 'Maranao' directly translates to which poetic geographic description?",
+            options: ["People of the Current", "People of the Lake", "People of the Valley", "People of the Island"],
+            correct: 1
+        }
+    ];
+
+    // Dynamic session bank which holds the active 5 questions
+    let quizData = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    const pointsPerQuestion = 100;
+    const totalQuestionsPerGame = 5;
+
+    const quizView = document.getElementById('quiz-view');
+    const resultsView = document.getElementById('results-view');
+    const questionElement = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-box');
+    const scoreElement = document.getElementById('score');
+    const progressElement = document.getElementById('progress-text');
+    const nextButton = document.getElementById('next-button');
+
+    // Selects 5 random unique questions from the main question pool
+    function generateRandomQuizSet() {
+        // Clone the master question bank
+        let pool = [...masterQuestionBank];
+        let selectedQuestions = [];
+        
+        // Pick 5 random items
+        for (let i = 0; i < totalQuestionsPerGame; i++) {
+            if (pool.length === 0) break;
+            const randomIndex = Math.floor(Math.random() * pool.length);
+            selectedQuestions.push(pool[randomIndex]);
+            // Remove selected element to prevent duplicate questions in one run
+            pool.splice(randomIndex, 1);
+        }
+        
+        quizData = selectedQuestions;
+    }
+
+    function loadQuestion() {
+        resetState();
+        let currentQuestion = quizData[currentQuestionIndex];
+        
+        questionElement.innerText = currentQuestion.question;
+        progressElement.innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+        
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.addEventListener('click', () => selectOption(button, index));
+            optionsContainer.appendChild(button);
+        });
+    }
+
+    function resetState() {
+        nextButton.style.display = 'none';
+        while (optionsContainer.firstChild) {
+            optionsContainer.removeChild(optionsContainer.firstChild);
+        }
+    }
+
+    function selectOption(selectedButton, index) {
+        const correctAnswerIndex = quizData[currentQuestionIndex].correct;
+        const allButtons = optionsContainer.querySelectorAll('.option-btn');
+        
+        allButtons.forEach(btn => btn.disabled = true);
+
+        if (index === correctAnswerIndex) {
+            selectedButton.classList.add('correct');
+            score += pointsPerQuestion;
+            scoreElement.innerText = score;
+        } else {
+            selectedButton.classList.add('incorrect');
+            allButtons[correctAnswerIndex].classList.add('correct');
+        }
+
+        nextButton.style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < quizData.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        quizView.style.display = 'none';
+        resultsView.style.display = 'block';
+        
+        document.getElementById('final-points').innerText = score;
+        
+        const feedbackMsg = document.getElementById('feedback-msg');
+        if (score === 500) {
+            feedbackMsg.innerText = "PALO KA BOI! MAY CANDY KA MAMAYA.";
+        } else if (score >= 300) {
+            feedbackMsg.innerText = "SUNOD NALANG SA KA, AT LEAST NAKAANSWER :)";
+        } else {
+            feedbackMsg.innerText = "better luck next time nalang";
+        }
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0; // Explicitly resetting live game scores
+        scoreElement.innerText = score;
+        quizView.style.display = 'block';
+        resultsView.style.display = 'none';
+        
+        // Re-randomize and pull a new batch of 5 items
+        generateRandomQuizSet();
+        loadQuestion();
+    }
+
+    // Initialize initial randomized state on load
+    generateRandomQuizSet();
+    loadQuestion();
+</script>
+
+</body>
+</html>
